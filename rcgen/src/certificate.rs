@@ -400,7 +400,8 @@ impl CertificateParams {
 		exts.push_if_some(NonEmptySlice::new(&self.key_usages))?;
 		exts.push_if_some(NonEmptySlice::new(&self.extended_key_usages))?;
 		exts.push_if_some(self.name_constraints.as_ref())?;
-		exts.push_if_some(NonEmptySlice::new(&self.crl_distribution_points))?;
+
+		exts.push_if_some(self.basic_constraints)?;
 
 		// RFC 5280 §4.2.1.2 describes the SKI as a MUST for CA certificates and a
 		// SHOULD for end entity certificates, so it is emitted for all certificates.
@@ -408,7 +409,8 @@ impl CertificateParams {
 			&self.key_identifier_method,
 			pub_key_spki,
 		))?;
-		exts.push_if_some(self.basic_constraints)?;
+
+		exts.push_if_some(NonEmptySlice::new(&self.crl_distribution_points))?;
 
 		for custom_ext in &self.custom_extensions {
 			exts.push(custom_ext)?;
